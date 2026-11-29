@@ -124,6 +124,14 @@ class PodcastIndexProvider {
     }
   }
 
+  Future<Map<String, dynamic>> getLiveEpisodes({int max = 20}) async {
+    String url =
+        'https://api.podcastindex.org/api/1.0/episodes/live?max=$max&pretty';
+
+    final response = await _retry(() => _dio.get(url));
+    return response.data as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> getEpisodesByFeedUrl(
       String podcastFeedUrl) async {
     String cat = podcastFeedUrl.replaceAll(' ', '%20');
