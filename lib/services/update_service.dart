@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -31,9 +33,23 @@ class UpdateService {
     return result;
   }
 
+  static const String _versionUrl =
+      'https://raw.githubusercontent.com/OpenAir-Podcast/OpenAir/main/version.json';
+
+  static Future<String?> fetchLatestVersion() async {
+    try {
+      final dio = Dio();
+      final res = await dio.get<String>(_versionUrl);
+      final data = jsonDecode(res.data ?? '{}');
+      return data['latestVersion']?.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<void> checkForUpdate(
     BuildContext context, {
-    required String latestVersion,
+    String? latestVersion,
     String updateUrl = '',
     String title = 'A fresh update is ready',
     String subtitle = 'Update to keep things running smoothly.',
@@ -44,11 +60,15 @@ class UpdateService {
       final info = await PackageInfo.fromPlatform();
       final current = info.version;
 
-      if (!isOutdated(current, latestVersion)) return;
+      final remote = latestVersion ?? await fetchLatestVersion();
+      if (remote == null || remote.isEmpty) return;
+      final latest = remote;
+
+      if (!isOutdated(current, latest)) return;
 
       final box = await Hive.openBox(_boxName);
       final dismissed = box.get(_dismissedKey)?.toString();
-      if (dismissed == latestVersion) return;
+      if (dismissed == latest) return;
 
       await Future.delayed(const Duration(seconds: 2));
       if (!context.mounted) return;
@@ -56,7 +76,7 @@ class UpdateService {
       await showUpdateDialog(
         context,
         title: title,
-        version: latestVersion,
+        version: latest,
         subtitle: subtitle,
         summary: summary,
         highlights: highlights,
@@ -70,7 +90,7 @@ class UpdateService {
         },
         onDismiss: () async {
           final b = await Hive.openBox(_boxName);
-          await b.put(_dismissedKey, latestVersion);
+          await b.put(_dismissedKey, latest);
         },
       );
     } catch (_) {}
