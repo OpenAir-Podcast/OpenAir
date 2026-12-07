@@ -10,7 +10,6 @@ import 'package:openair/providers/openair_provider.dart';
 import 'package:openair/providers/firebase_provider.dart';
 import 'package:openair/providers/audio_provider.dart';
 import 'package:openair/views/nav_pages/add_podcast_page.dart';
-import 'package:openair/views/main_pages/live_page.dart';
 import 'package:openair/views/nav_pages/downloads_page.dart';
 import 'package:openair/views/nav_pages/favorites_page.dart';
 import 'package:openair/views/nav_pages/queue_page.dart';
@@ -257,12 +256,6 @@ class _ListDrawerState extends ConsumerState<ListDrawer> {
                   leading: const Icon(Icons.history_rounded),
                   title: Text(Translations.of(context).text('history')),
                   onTap: () => _navigateTo(const HistoryPage()),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.live_tv_rounded),
-                  title: const Text('Live'),
-                  onTap: () => _navigateTo(const LivePage()),
                 ),
                 const Divider(),
                 ListTile(

@@ -106,15 +106,6 @@ class PodcastInfoPage extends ConsumerWidget {
     return [];
   }
 
-  List<LiveItemInfo> get _liveItems {
-    final raw = podcastInfo['liveItems'];
-    if (raw is List) {
-      return raw
-          .map((e) => LiveItemInfo.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    }
-    return [];
-  }
 
   Chat? get _chat {
     final raw = podcastInfo['chat'];
@@ -946,71 +937,6 @@ class PodcastInfoPage extends ConsumerWidget {
                 const SizedBox(height: 32),
               ],
 
-              // Live Items section
-              if (_liveItems.isNotEmpty) ...[
-                Row(
-                  children: [
-                    Icon(Icons.live_tv_outlined,
-                        color: colorScheme.primary, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Live Items',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Column(
-                    children: _liveItems
-                        .map((l) => ListTile(
-                              leading: l.image != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: CachedNetworkImage(
-                                        imageUrl: l.image!,
-                                        width: 44,
-                                        height: 44,
-                                        fit: BoxFit.cover,
-                                        errorWidget: (_, __, ___) =>
-                                            const Icon(Icons.live_tv_outlined),
-                                      ),
-                                    )
-                                  : null,
-                              title: Text(l.title ?? 'Live'),
-                              subtitle: Text([
-                                if (l.description != null) l.description,
-                                if (l.status != null) l.status,
-                                if (l.start != null) 'Start: ${l.start}',
-                                if (l.end != null) 'End: ${l.end}',
-                                if (l.link != null) l.link,
-                              ].join(' • ')),
-                              trailing: l.enclosureUrl != null
-                                  ? IconButton(
-                                      icon: const Icon(Icons.play_arrow_rounded),
-                                      tooltip: 'Listen live',
-                                      onPressed: () {
-                                        ref.read(audioProvider).playLiveStream(
-                                            l.enclosureUrl!, l.title ?? 'Live');
-                                      },
-                                    )
-                                  : null,
-                            ))
-                        .toList(),
-                  ),
-                ),
-                const SizedBox(height: 32),
-              ],
 
               // Blocks section
               if (_blocks.isNotEmpty) ...[

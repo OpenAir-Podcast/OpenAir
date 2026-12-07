@@ -27,8 +27,7 @@ class PodcastNamespaceParser {
       // Feed-level fields
       final feed = result['feed'] as Map<String, dynamic>;
       for (final child in channel.children.whereType<XmlElement>()) {
-        if (child.name.local == 'item' ||
-            child.name.local == 'liveItem') {
+        if (child.name.local == 'item') {
           continue;
         }
         _applyFeedTag(feed, child);
@@ -37,8 +36,7 @@ class PodcastNamespaceParser {
       // Items
       final items = result['items'] as Map<String, Map<String, dynamic>>;
       for (final item in channel.children.whereType<XmlElement>()) {
-        if (item.name.local != 'item' &&
-            item.name.local != 'liveItem') {
+        if (item.name.local != 'item') {
           continue;
         }
         final guid = _childText(item, 'guid') ?? _attr(item, 'guid');
@@ -46,13 +44,6 @@ class PodcastNamespaceParser {
         final parsed = <String, dynamic>{};
         for (final child in item.children.whereType<XmlElement>()) {
           _applyItemTag(parsed, child);
-        }
-        // liveItem extras
-        if (item.name.local == 'liveItem') {
-          parsed['liveStatus'] = item.getAttribute('status');
-          parsed['liveStart'] = item.getAttribute('start');
-          parsed['liveEnd'] = item.getAttribute('end');
-          parsed['isLiveItem'] = true;
         }
         items[guid] = parsed;
       }
@@ -194,20 +185,6 @@ class PodcastNamespaceParser {
           'length': int.tryParse(el.getAttribute('length') ?? ''),
           'type': el.getAttribute('type'),
           'season': int.tryParse(el.getAttribute('season') ?? ''),
-        });
-        break;
-      case 'liveItem':
-        feed.putIfAbsent('liveItems', () => <Map<String, dynamic>>[]);
-        (feed['liveItems'] as List).add({
-          'title': _childText(el, 'title'),
-          'description': _childText(el, 'description'),
-          'image': _liveImage(el),
-          'link': _childText(el, 'link'),
-          'status': el.getAttribute('status'),
-          'start': el.getAttribute('start'),
-          'end': el.getAttribute('end'),
-          'guid': _childText(el, 'guid'),
-          'enclosureUrl': _liveEnclosureUrl(el),
         });
         break;
       case 'publisher':
@@ -438,34 +415,6 @@ class PodcastNamespaceParser {
     };
   }
 
-  String? _liveImage(XmlElement parent) {
-    final img = _childText(parent, 'image');
-    if (img != null && img.isNotEmpty) return img;
-    for (final c in parent.children.whereType<XmlElement>()) {
-      if (c.name.local == 'image') return c.getAttribute('href') ?? c.innerText.trim();
-    }
-    return null;
-  }
-
-  String? _liveEnclosureUrl(XmlElement parent) {
-    for (final c in parent.children.whereType<XmlElement>()) {
-      if (c.name.local == 'enclosure') {
-        final url = c.getAttribute('url');
-        if (url != null && url.isNotEmpty) return url;
-      }
-      if (c.name.local == 'audio' || c.name.local == 'video') {
-        // Some feeds use media:content
-      }
-    }
-    // media:content
-    for (final c in parent.descendants.whereType<XmlElement>()) {
-      if (c.name.local == 'content') {
-        final url = c.getAttribute('url');
-        if (url != null && url.isNotEmpty) return url;
-      }
-    }
-    return null;
-  }
 
   String? _childText(XmlElement parent, String name) {
     for (final c in parent.children.whereType<XmlElement>()) {
