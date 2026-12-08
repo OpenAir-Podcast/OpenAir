@@ -356,7 +356,7 @@ jobs:
           EOF
           dart run build_runner build --delete-conflicting-outputs
       - run: |
-          flutter build apk --release --android-skip-build-dependency-validation
+          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --android-skip-build-dependency-validation
           flutter build appbundle --release --android-skip-build-dependency-validation
       - name: Rename Artifacts for Clear Branding
         run: |
