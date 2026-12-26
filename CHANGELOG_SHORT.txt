@@ -1,3 +1,9 @@
+What's New in v0.20.21+104
+
+• Fixed crash when adding an episode to the queue when episode size is unavailable
+
+---
+
 What's New in v0.20.21+100
 
 • Build number increment

@@ -1,0 +1,1 @@
+• Fixed crash when adding an episode to the queue when episode size is unavailable

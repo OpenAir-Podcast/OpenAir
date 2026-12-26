@@ -537,13 +537,26 @@ class AudioController extends ChangeNotifier with WidgetsBindingObserver {
     return "${hours != 0 ? hours < 10 ? '0$hours:' : '$hours:' : '00:'}${minutes != 0 ? minutes < 10 ? '0$minutes:' : '$minutes:' : '00:'}${seconds != 0 ? seconds < 10 ? '0$seconds' : '$seconds' : '00'}";
   }
 
-  String getEpisodeSize(int size) {
-    if (size < 1024) {
-      return '$size Bytes';
-    } else if (size < 1024 * 1024) {
-      return '${(size / 1024).toStringAsFixed(2)} KB';
+  String getEpisodeSize(dynamic size) {
+    int bytes;
+    if (size is int) {
+      bytes = size;
+    } else if (size is double) {
+      bytes = size.round();
+    } else if (size is String) {
+      bytes = int.tryParse(size) ?? double.tryParse(size)?.round() ?? 0;
     } else {
-      final double sizeMB = size / (1024 * 1024);
+      bytes = 0;
+    }
+
+    if (bytes <= 0) {
+      return '0 Bytes';
+    } else if (bytes < 1024) {
+      return '$bytes Bytes';
+    } else if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(2)} KB';
+    } else {
+      final double sizeMB = bytes / (1024 * 1024);
       if (sizeMB < 1024) {
         return '${sizeMB.toStringAsFixed(2)} MB';
       } else {
