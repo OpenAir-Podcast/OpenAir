@@ -217,6 +217,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build_macos:
+    if: false
     needs: create_release
     name: macOS (dmg)
     runs-on: macos-latest
@@ -371,7 +372,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish_release:
-    needs: [create_release, build_linux_tarball, build_appimage, build_windows, build_macos, build_android]
+    needs: [create_release, build_linux_tarball, build_appimage, build_windows, build_android]
     name: Publish Release
     runs-on: ubuntu-latest
     steps:

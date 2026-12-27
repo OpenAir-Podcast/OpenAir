@@ -1,4 +1,10 @@
-What's New in v0.20.21+104
+What's New in v0.20.22+105
+
+• Fixed crash when subscribing/unsubscribing from search results after leaving the screen
+
+---
+
+What's New in v0.20.22+104
 
 • Fixed crash when adding an episode to the queue when episode size is unavailable
 

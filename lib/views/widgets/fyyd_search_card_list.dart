@@ -150,6 +150,7 @@ class _FyydSearchCardListState extends ConsumerState<FyydSearchCardList> {
                           ? 'Unsubscribe to podcast'
                           : 'Subscribe to podcast',
                       onPressed: () async {
+                        final wasSubscribed = isSub;
                         final xmlString = await ref
                             .watch(fyydProvider)
                             .getPodcastXml(widget.podcastItem['xmlURL']);
@@ -166,44 +167,38 @@ class _FyydSearchCardListState extends ConsumerState<FyydSearchCardList> {
                           description: rssFeed.description!,
                         );
 
-                        if (snapshot.data!) {
+                        if (wasSubscribed) {
                           await ref.read(audioProvider).unsubscribe(podcastModel);
-                          setState(() {
-                            isSub = false;
-                          });
                         } else {
-                          if (context.mounted) {
-                            await ref.read(audioProvider).subscribe(
-                                  podcastModel,
-                                  context,
-                                );
-                          }
-                          setState(() {
-                            isSub = true;
-                          });
+                          if (!context.mounted) return;
+                          await ref.read(audioProvider).subscribe(
+                                podcastModel,
+                                context,
+                              );
                         }
 
-                        if (context.mounted) {
-                          if (!Platform.isAndroid && !Platform.isIOS) {
-                            ref
-                                .read(notificationServiceProvider)
-                                .showNotification(
-                                  'OpenAir ${Translations.of(context).text('notification')}',
-                                  snapshot.data!
-                                      ? 'Unsubscribed from ${podcastModel.title}'
-                                      : 'Subscribed to ${podcastModel.title}',
-                                );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  snapshot.data!
-                                      ? 'Unsubscribed from ${podcastModel.title}'
-                                      : 'Subscribed to ${podcastModel.title}',
-                                ),
-                              ),
-                            );
-                          }
+                        if (!mounted) return;
+                        setState(() {
+                          isSub = !wasSubscribed;
+                        });
+
+                        if (!context.mounted) return;
+                        final message = wasSubscribed
+                            ? 'Unsubscribed from ${podcastModel.title}'
+                            : 'Subscribed to ${podcastModel.title}';
+                        if (!Platform.isAndroid && !Platform.isIOS) {
+                          ref
+                              .read(notificationServiceProvider)
+                              .showNotification(
+                                'OpenAir ${Translations.of(context).text('notification')}',
+                                message,
+                              );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(message),
+                            ),
+                          );
                         }
                       },
                       icon: isSub
