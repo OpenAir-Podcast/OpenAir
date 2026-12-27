@@ -1,4 +1,4 @@
-What's New in v0.20.22+105
+What's New in v0.20.22+106
 
 • Fixed crash when subscribing/unsubscribing from search results after leaving the screen
 
